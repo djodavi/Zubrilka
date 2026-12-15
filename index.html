@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зубрилка</title>
+<meta name="theme-color" content="#ffd93d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#141414,#f1f1ef);--mut:light-dark(#5c5c5c,#a9a9a6);--line:light-dark(#e2e2de,#2d2d2b);--card:light-dark(#f4f4f0,#1d1d1c);--y:#ffd93d;--acc:light-dark(#1f4fff,#86a2ff);--ok:light-dark(#0a7a3a,#5ad38f);--bad:light-dark(#c42323,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:8px 16px;font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.fc:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ghost{background:transparent}.danger{color:var(--bad)}
+.muted{color:var(--mut)}kbd{font:600 12px Manrope,sans-serif;border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:6px;opacity:.7}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--y);color:#141414}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;padding-block:28px 22px}
+.top h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+.top p{margin:6px 0 0;font-weight:600;max-width:46ch}
+.top nav{display:flex;gap:8px;flex-wrap:wrap}
+.top nav button{background:transparent;border-color:#141414;color:#141414}
+.top nav button.on{background:#141414;color:var(--y)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Зубрилка</h1>
+      <p>Кидаешь лекцию — получаешь карточки и тест. Зубришь, пока не отскакивает.</p>
+    </div>
+    <nav>
+      <button id="nHome" class="on">Колоды</button>
+      <button id="nExam">Экзамен по всем</button>
+      <button id="nSet">Настройки</button>
+      <button id="inst" hidden>Установить приложение</button>
+    </nav>
+  </div>
+</header>
+
+<style>
+.home{display:grid;gap:28px;padding-block:28px 48px}
+@media(min-width:900px){.home{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}}
+.panel{background:var(--card);border-radius:20px;padding:22px}
+.panel h2{font-size:22px;margin-bottom:14px}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;border:2px dashed var(--line);border-radius:16px;padding:26px 16px;min-height:150px;cursor:pointer;background:var(--bg)}
+.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg))}
+.drop b{font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+.chips li{display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;max-width:100%}
+.chips li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips button{min-height:32px;padding:0 10px;border:0}
+label{display:block;font-weight:600;margin:16px 0 6px}
+textarea,input[type=text],input[type=search],select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+textarea{min-height:140px;resize:vertical}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gen{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.gen .btn{font-size:17px;padding-inline:22px}
+#status{font-size:14px}
+.pbar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}
+.pbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.decks{display:grid;gap:10px}
+.deck{display:grid;gap:4px;text-align:left;padding:16px;border-radius:16px;background:var(--bg);width:100%}
+.deck:hover{border-color:var(--ink)}
+.deck b{font-size:17px}
+.meta{font-size:14px;color:var(--mut);font-weight:400}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.tag{justify-self:start;font-size:12px;font-weight:600;background:var(--y);color:#141414;border-radius:6px;padding:1px 8px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+<main>
+<section id="vHome" class="wrap home">
+  <div class="panel">
+    <h2>Новая лекция</h2>
+    <p class="keyw" id="keyw" hidden>Сначала вставь ключ Gemini — <button class="ghost" id="toSet">открыть настройки</button></p>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Выбрать файлы лекции">
+      <b>Перетащи файлы сюда или нажми</b>
+      <span class="muted">PDF и сканы, Word, PowerPoint, Excel, ODT, RTF, HTML, EPUB, TXT, фото конспекта</span>
+    </div>
+    <input type="file" id="file" multiple hidden>
+    <ul class="chips" id="chips"></ul>
+    <label for="txt">…или вставь текст лекции</label>
+    <textarea id="txt" placeholder="Скопируй сюда текст из методички, презентации или чата группы"></textarea>
+    <p class="note" id="len"></p>
+    <label for="ttl">Название колоды (необязательно)</label>
+    <input type="text" id="ttl" placeholder="ИИ придумает сам">
+    <div class="opts">
+      <div><label for="nc">Карточек</label>
+        <select id="nc"><option>10</option><option selected>20</option><option>30</option><option>45</option></select></div>
+      <div><label for="nq">Вопросов в тесте</label>
+        <select id="nq"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+    </div>
+    <div class="gen">
+      <button class="btn" id="go">Сделать карточки и тест</button>
+      <button class="ghost" id="stop" hidden>Отмена</button>
+      <span id="status" class="muted" role="status"></span>
+    </div>
+    <div class="pbar" id="pb" hidden><i></i></div>
+    <p class="note" id="mdl"></p>
+    <p class="note">ИИ — Gemini по твоему ключу. Запросы идут только при создании колоды. Карточки, тесты и экзамен работают без интернета и ничего не тратят.</p>
+  </div>
+  <div>
+    <h2 style="font-size:22px;margin-bottom:14px">Колоды</h2>
+    <div class="decks" id="decks"><p class="muted">Загружаю колоды…</p></div>
+    <p class="note" id="where"></p>
+  </div>
+</section>
+
+<style>
+.dhead{display:grid;gap:8px;padding-block:24px 8px}
+.dhead h2{font-size:clamp(26px,4vw,40px)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:16px 0 24px;overflow-x:auto}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:transparent;margin-bottom:-2px;border-bottom:3px solid transparent;flex:none}
+.tabs button.on{border-bottom-color:var(--ink)}
+.pane{padding-bottom:60px;max-width:760px}
+.prog{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-bottom:10px}
+.fc{background:var(--card);border-radius:20px;padding:28px 24px;min-height:240px;cursor:pointer}
+.lbl{font-size:13px;font-weight:600;color:var(--mut)}
+.fq{font-size:clamp(20px,3vw,26px);font-weight:800;margin:6px 0 0;line-height:1.3}
+.fa{font-size:18px;margin:6px 0 0}
+.fc hr{border:0;border-top:2px dashed var(--line);margin:20px 0 14px}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.grades .g1{border-color:var(--bad);color:var(--bad)}.grades .g3{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.wide{width:100%;margin-top:14px;font-size:17px}
+.done{background:var(--card);border-radius:20px;padding:28px 24px}
+.done h3{font-size:22px;margin-bottom:8px}
+.qq{font-size:clamp(19px,3vw,24px);font-weight:800;line-height:1.3;margin:6px 0 16px}
+.qo{display:grid;gap:8px}
+.qo button{text-align:left;justify-content:start;font-weight:600;padding:12px 16px;background:var(--bg)}
+.qo button.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.qo button.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.qo button{display:flex;gap:10px;align-items:center}.qo .mk{margin-left:auto;font-weight:800}
+.qo button.ok .mk{color:var(--ok)}.qo button.no .mk{color:var(--bad)}
+.qhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-weight:600;margin-bottom:10px}
+.qhead .n{font-family:Unbounded,sans-serif;font-size:20px}.qhead .r{color:var(--ok)}.qhead .w{color:var(--bad)}.qhead .t{margin-left:auto;color:var(--mut);font-variant-numeric:tabular-nums}
+.segs{display:flex;gap:3px;margin-bottom:18px}.segs i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.segs i.ok{background:var(--ok)}.segs i.no{background:var(--bad)}.segs i.now{background:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0}
+.stats div{background:var(--bg);border-radius:14px;padding:12px 14px}.stats b{display:block;font-family:Unbounded,sans-serif;font-size:26px}
+.stats .r b{color:var(--ok)}.stats .w b{color:var(--bad)}
+.miss li em{display:block;font-style:normal;color:var(--bad);text-decoration:line-through}
+.qe{margin:14px 0 0;padding:12px 14px;border-left:4px solid var(--acc);background:var(--card);border-radius:0 12px 12px 0}
+.score{font-family:Unbounded,sans-serif;font-size:56px;font-weight:800;line-height:1}
+.miss{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+.miss li{background:var(--bg);border-radius:12px;padding:12px 14px}
+.miss li span{display:block;color:var(--ok);font-weight:600}
+.lhead{display:flex;gap:8px;margin-bottom:14px}
+.crow{display:flex;gap:12px;justify-content:space-between;align-items:start;border-bottom:1px solid var(--line);padding:12px 0}
+.crow p{margin:2px 0 0;color:var(--mut)}
+.crow.edit{display:grid;gap:8px}
+.crow.edit textarea{min-height:70px}
+.acts{display:flex;gap:4px;flex:none}
+.ic{min-width:44px;padding:0;border:0;background:transparent;font-size:18px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;max-width:calc(100% - 32px);z-index:9}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:var(--y);border-color:transparent;min-height:36px}
+</style>
+<section id="vDeck" class="wrap" hidden>
+  <div class="dhead">
+    <div><button class="ghost" id="back">← Колоды</button></div>
+    <h2 id="dTitle"></h2>
+    <span id="dMeta" class="muted"></span>
+    <div class="row">
+      <button class="ghost" id="ren">Переименовать</button>
+      <button class="ghost" id="anki">Копировать для Anki</button>
+      <button class="ghost danger" id="ddel">Удалить колоду</button>
+    </div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button data-t="cards" class="on">Карточки</button>
+    <button data-t="quiz">Тест</button>
+    <button data-t="list">Все карточки</button>
+  </div>
+  <div class="pane" id="pane"></div>
+</section>
+
+<section id="vExam" class="wrap" hidden>
+  <div class="dhead">
+    <h2>Экзамен по всем колодам</h2>
+    <span class="muted">До 25 случайных вопросов из всех тестов вперемешку.</span>
+  </div>
+  <div class="pane" id="xpane"></div>
+</section>
+<style>
+.keyw{background:var(--y);color:#141414;border-radius:12px;padding:8px 12px;margin:0 0 14px;font-weight:600;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.keyw[hidden]{display:none}.keyw button{border-color:#141414;color:#141414;min-height:36px}
+.set{max-width:640px;padding-block:8px 60px}.set .panel{margin-bottom:18px}
+.krow{display:flex;gap:8px}.krow input{flex:1}
+.set ol{padding-left:20px;margin:8px 0 0}.set a{color:var(--acc)}
+</style>
+<section id="vSet" class="wrap set" hidden>
+  <div class="dhead"><h2>Настройки</h2></div>
+  <div class="panel">
+    <h2>Ключ Gemini</h2>
+    <div class="krow"><input type="password" id="key" placeholder="Вставь API-ключ" autocomplete="off" spellcheck="false" aria-label="API-ключ Gemini"><button class="ghost" id="keyShow">Показать</button></div>
+    <div class="gen"><button class="btn" id="keySave">Сохранить и проверить</button><span id="keySt" class="muted" role="status"></span></div>
+    <label for="model">Модель</label>
+    <select id="model"><option value="">Сначала проверь ключ</option></select>
+    <p class="note">Ключ хранится только на этом устройстве и уходит только в Google. По умолчанию выбирается свежая Flash-модель: быстрая и с самым щедрым бесплатным лимитом.</p>
+    <p class="note">Где взять ключ:</p>
+    <ol class="note"><li>Открой <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> и войди в Google.</li><li>Нажми «Create API key» и скопируй ключ.</li><li>Вставь его сюда и нажми «Сохранить и проверить».</li></ol>
+  </div>
+  <div class="panel">
+    <h2>Колоды: перенос</h2>
+    <p class="note" style="margin-top:0">Колоды живут только на этом устройстве. Чтобы перенести их на другое, сохрани файл и открой его там.</p>
+    <div class="row" style="margin-top:12px"><button class="btn" id="exp">Сохранить все колоды в файл</button><button class="ghost" id="imp">Загрузить из файла</button></div>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+    <label for="tsv">Или вставь колоду текстом: вопрос и ответ через Tab, как копирует кнопка «Копировать для Anki»</label>
+    <textarea id="tsv" placeholder="Вопрос&#9;Ответ"></textarea>
+    <div class="row" style="margin-top:10px"><input type="text" id="tsvName" placeholder="Название колоды" aria-label="Название колоды" style="flex:1"><button class="ghost" id="tsvGo">Добавить колоду</button></div>
+  </div>
+</section>
+</main>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button id="tact" hidden></button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const IV=[60e3,6e5,864e5,2592e5,6048e5];
+const LS='zubrilka-gemini-decks-v1',KEY='zubrilka-gemini-key',MOD='zubrilka-gemini-model';
+
+const DEMO={id:'demo',demo:true,title:'Основы C++ (пример)',cards:[
+ {q:'Что делает оператор cin >> x?',a:'Считывает значение с клавиатуры и записывает его в переменную x.'},
+ {q:'Чем цикл while отличается от do…while?',a:'while проверяет условие до тела цикла, do…while — после, поэтому тело do…while выполнится хотя бы один раз.'},
+ {q:'Что такое массив?',a:'Набор элементов одного типа, которые лежат подряд в памяти и доступны по индексу с нуля.'},
+ {q:'Какой индекс у первого элемента массива в C++?',a:'0.'},
+ {q:'Зачем нужна функция main()?',a:'С неё начинается выполнение программы.'}
+].map(c=>({...c,b:0,due:0})),quiz:[
+ {q:'Сколько раз минимум выполнится тело цикла do…while?',o:['1','0','2','Зависит от условия'],c:0,e:'Условие проверяется после тела, поэтому один раз — всегда.'},
+ {q:'Какой тип подходит для хранения 3.14?',o:['double','int','char','bool'],c:0,e:'double хранит дробные числа.'},
+ {q:'Что выведет cout << 7 / 2; ?',o:['3','3.5','4','Ошибку'],c:0,e:'Деление целых чисел отбрасывает дробную часть.'}
+],best:null,tries:0};
+
+let decks=[],loaded=false,store=null;
+let cur=null,tab='cards',reveal=false,curCard=null,quiz=null,editing=-1,search='';
+let files=[],ctrl=null;
+
+/* ---------- storage ---------- */
+const local={
+ load(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}},
+ async save(d){try{const all=local.load().filter(x=>x.id!==d.id);all.push(d);localStorage.setItem(LS,JSON.stringify(all))}catch(e){}},
+ async del(id){try{localStorage.setItem(LS,JSON.stringify(local.load().filter(x=>x.id!==id)))}catch(e){}}
+};
+const pend={},busy={};
+function persist(d){if(!d||d.demo||!store)return;pend[d.id]=JSON.parse(JSON.stringify(d));if(!busy[d.id])flush(d.id)}
+async function flush(id){busy[id]=1;while(pend[id]){const d=pend[id];delete pend[id];try{await store.save(d)}catch(e){toast('Не сохранилось: '+(e&&e.message||e))}}busy[id]=0}
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+
+function useLocal(msg){store=local;decks=local.load();loaded=true;$('#where').textContent=msg;renderDecks()}
+
+function init(){useLocal('Колоды хранятся на этом устройстве. Перенести на другое — через Настройки → экспорт.')}
+
+/* ---------- toast ---------- */
+let tt=null;
+function toast(msg,act,fn){$('#tmsg').textContent=msg;const b=$('#tact');b.hidden=!act;b.textContent=act||'';b.onclick=()=>{$('#toast').hidden=true;fn&&fn()};$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,act?6000:3500)}
+
+/* ---------- views ---------- */
+function show(v){for(const s of ['Home','Deck','Exam','Set'])$('#v'+s).hidden=s!==v;$('#nHome').classList.toggle('on',v==='Home'||v==='Deck');$('#nExam').classList.toggle('on',v==='Exam');$('#nSet').classList.toggle('on',v==='Set');scrollTo(0,0)}
+const learned=d=>d.cards.filter(c=>c.b>=2).length;
+const dueN=d=>d.cards.filter(c=>c.due<=Date.now()).length;
+const listDecks=()=>decks.length?decks:(loaded?[DEMO]:[]);
+function findDeck(id){return listDecks().find(d=>d.id===id)}
+
+function renderDecks(){
+ const L=listDecks();
+ $('#decks').innerHTML=L.length?L.map(d=>{const n=d.cards.length,l=learned(d);return`<button class="deck" data-id="${esc(d.id)}">${d.demo?'<span class="tag">пример</span>':''}<b>${esc(d.title)}</b><span class="meta">${n} карточек · ${d.quiz.length} вопросов · к повтору: ${dueN(d)}${d.best!=null?' · лучший тест: '+d.best+'%':''}</span><span class="bar"><i style="width:${n?Math.round(l/n*100):0}%"></i></span></button>`}).join(''):'<p class="muted">Загружаю колоды…</p>';
+}
+$('#decks').addEventListener('click',e=>{const b=e.target.closest('.deck');if(b)openDeck(b.dataset.id)});
+
+function openDeck(id,t){cur=findDeck(id);if(!cur)return;tab=t||'cards';reveal=false;quiz=null;editing=-1;search='';show('Deck');renderDeck()}
+function renderDeck(){
+ $('#dTitle').textContent=cur.title;
+ $('#dMeta').textContent=`${cur.cards.length} карточек · выучено ${learned(cur)} · ${cur.quiz.length} вопросов в тесте${cur.best!=null?' · лучший результат '+cur.best+'%':''}`;
+ $('#ren').hidden=$('#ddel').hidden=!!cur.demo;
+ for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.t===tab);
+ if(tab==='cards')renderCards();else if(tab==='quiz'){if(!quiz||quiz.deck!==cur.id)startQuiz(cur.quiz,cur.id);renderQuiz($('#pane'))}else renderList();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;reveal=false;renderDeck()}});
+$('#back').onclick=()=>{show('Home');renderDecks()};
+$('#nHome').onclick=()=>{show('Home');renderDecks()};
+$('#nExam').onclick=()=>{show('Exam');const pool=(decks.length?decks:[DEMO]).flatMap(d=>d.quiz);startQuiz(pool,null,25);renderQuiz($('#xpane'))};
+
+/* ---------- flashcards ---------- */
+function fmt(ms){const m=Math.ceil(ms/6e4);if(m<60)return m+' мин';const h=Math.round(m/60);if(h<24)return h+' ч';return Math.round(h/24)+' дн'}
+function renderCards(){
+ const now=Date.now(),n=cur.cards.length,P=$('#pane');
+ if(!n){P.innerHTML='<div class="done"><h3>Карточек нет</h3><p>Добавь их во вкладке «Все карточки».</p></div>';return}
+ const q=cur.cards.filter(c=>c.due<=now).sort((a,b)=>a.due-b.due||a.b-b.b);
+ if(!q.length){const nx=Math.min(...cur.cards.map(c=>c.due));curCard=null;
+  P.innerHTML=`<div class="done"><h3>На сейчас всё</h3><p>Выучено ${learned(cur)} из ${n}. Следующая карточка всплывёт через ${fmt(nx-now)}.</p><button class="btn" id="cram">Прогнать все ещё раз</button></div>`;return}
+ const c=curCard=q[0];
+ P.innerHTML=`<div class="prog"><span>Выучено ${learned(cur)} из ${n}</span><span>Осталось сейчас: ${q.length}</span></div>
+ <div class="fc" id="fc" tabindex="0"><span class="lbl">Вопрос</span><p class="fq">${esc(c.q)}</p>${reveal?`<hr><span class="lbl">Ответ</span><p class="fa">${esc(c.a)}</p>`:''}</div>
+ ${reveal?`<div class="grades"><button data-g="1" class="g1">Не помню<kbd>1</kbd></button><button data-g="2">Сомневаюсь<kbd>2</kbd></button><button data-g="3" class="g3">Знаю<kbd>3</kbd></button></div>`:`<button class="btn wide" id="rev">Показать ответ<kbd>Пробел</kbd></button>`}`;
+}
+function grade(g){const c=curCard;if(!c)return;const now=Date.now();
+ if(g===1){c.b=0;c.due=now+IV[0]}else if(g===2){c.due=now+(c.b?IV[1]:3*6e4)}else{c.b=Math.min(4,c.b+1);c.due=now+IV[c.b]}
+ reveal=false;persist(cur);renderCards();$('#dMeta').textContent=`${cur.cards.length} карточек · выучено ${learned(cur)} · ${cur.quiz.length} вопросов в тесте`}
+$('#pane').addEventListener('click',e=>{
+ if(tab==='cards'){
+  if(e.target.closest('#rev')||(e.target.closest('#fc')&&!reveal)){reveal=true;renderCards();return}
+  const g=e.target.closest('[data-g]');if(g){grade(+g.dataset.g);return}
+  if(e.target.closest('#cram')){for(const c of cur.cards)c.due=0;shuffle(cur.cards);persist(cur);renderCards()}
+ }else if(tab==='quiz')quizClick(e,$('#pane'));
+ else listClick(e);
+});
+
+/* ---------- quiz ---------- */
+function startQuiz(pool,deckId,max){
+ const qs=shuffle(pool.filter(x=>x&&Array.isArray(x.o)&&x.o.length>1).slice()).slice(0,max||pool.length).map(x=>{const idx=shuffle(x.o.map((_,i)=>i));return{q:x.q,o:idx.map(i=>x.o[i]),c:idx.indexOf(x.c),e:x.e||''}});
+ quiz={qs,i:0,score:0,pick:null,res:[],deck:deckId,t0:0,t1:0,qt:0};
+}
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function quizEl(){return !$('#vExam').hidden?$('#xpane'):$('#pane')}
+setInterval(()=>{const el=document.getElementById('qtime');if(el&&quiz&&quiz.t0&&!quiz.t1)el.textContent='⏱ '+mmss(Date.now()-quiz.t0)},1000);
+function renderQuiz(P){
+ const z=quiz,N=z.qs.length;
+ if(!N){P.innerHTML='<div class="done"><h3>Вопросов нет</h3><p>Сначала сделай колоду из лекции.</p></div>';return}
+ if(!z.t0){z.t0=Date.now();z.qt=z.t0}
+ const segs=`<div class="segs" aria-hidden="true">${z.qs.map((_,i)=>`<i class="${z.res[i]?(z.res[i].ok?'ok':'no'):i===z.i?'now':''}"></i>`).join('')}</div>`;
+ if(z.i>=N){
+  if(!z.t1)z.t1=Date.now();
+  const ok=z.score,bad=N-ok,pct=Math.round(ok/N*100),T=z.t1-z.t0,wrong=z.res.filter(r=>!r.ok);
+  P.innerHTML=`<div class="done"><span class="lbl">Результат</span><div class="score">${pct}%</div>
+  <p>${pct>=90?'Можно идти сдавать.':pct>=70?'Норм, но дырки есть.':pct>=50?'На тройку с натяжкой. Гоняй карточки.':'Рано на экзамен. Сначала карточки, потом сюда.'}</p>
+  ${segs}
+  <div class="stats"><div><span class="lbl">Вопросов</span><b>${N}</b></div><div class="r"><span class="lbl">Правильно</span><b>${ok}</b></div><div class="w"><span class="lbl">Неправильно</span><b>${bad}</b></div><div><span class="lbl">Время</span><b>${mmss(T)}</b></div><div><span class="lbl">В среднем на вопрос</span><b>${mmss(T/N)}</b></div><div><span class="lbl">Самый долгий</span><b>${mmss(Math.max(...z.res.map(r=>r.ms)))}</b></div></div>
+  ${wrong.length?`<h3 style="font-size:18px;margin-top:6px">Ошибки (${wrong.length})</h3><ul class="miss">${wrong.map(w=>`<li>${esc(w.q)}<em>Твой ответ: ${esc(w.your)}</em><span>Правильно: ${esc(w.right)}</span></li>`).join('')}</ul>`:'<p><b>Ни одной ошибки.</b></p>'}
+  <div class="row" style="margin-top:18px"><button class="btn" id="qagain">Пройти заново</button>${wrong.length?'<button class="ghost" id="qwrong">Перерешать только ошибки</button>':''}</div></div>`;return}
+ const q=z.qs[z.i],p=z.pick;
+ P.innerHTML=`<div class="qhead"><span class="n">${z.i+1} / ${N}</span><span class="r">✓ ${z.score}</span><span class="w">✗ ${z.res.length-z.score}</span><span class="t" id="qtime">⏱ ${mmss(Date.now()-z.t0)}</span></div>${segs}
+ <p class="qq">${esc(q.q)}</p><div class="qo">${q.o.map((o,i)=>`<button data-o="${i}" class="${p==null?'':i===q.c?'ok':i===p?'no':''}" ${p!=null?'aria-disabled="true"':''}><kbd style="margin:0">${i+1}</kbd><span>${esc(o)}</span><span class="mk">${p==null?'':i===q.c?'✓':i===p?'✗':''}</span></button>`).join('')}</div>
+ ${p!=null?`${q.e?`<p class="qe">${p===q.c?'Верно. ':'Неверно. '}${esc(q.e)}</p>`:''}<button class="btn wide" id="qnext">${z.i+1<N?'Дальше':'Показать результат'}<kbd>Enter</kbd></button>`:''}`;
+}
+function quizPick(i,P){const z=quiz,q=z.qs[z.i];if(z.pick!=null||i>=q.o.length)return;z.pick=i;const now=Date.now(),ok=i===q.c;if(ok)z.score++;
+ z.res[z.i]={ok,ms:now-z.qt,q:q.q,your:q.o[i],right:q.o[q.c],src:q};renderQuiz(P)}
+function quizNext(P){const z=quiz;z.i++;z.pick=null;z.qt=Date.now();
+ if(z.i>=z.qs.length){z.t1=Date.now();if(z.deck&&!z.retry){const d=findDeck(z.deck);if(d){const pct=Math.round(z.score/z.qs.length*100);d.best=Math.max(d.best||0,pct);d.tries=(d.tries||0)+1;persist(d)}}}
+ renderQuiz(P);P.scrollIntoView({block:'nearest'})}
+function quizClick(e,P){const o=e.target.closest('[data-o]');if(o){quizPick(+o.dataset.o,P);return}
+ if(e.target.closest('#qnext')){quizNext(P);return}
+ if(e.target.closest('#qwrong')){const w=quiz.res.filter(r=>!r.ok).map(r=>({q:r.src.q,o:r.src.o,c:r.src.c,e:r.src.e})),dk=quiz.deck;startQuiz(w,dk);quiz.retry=true;renderQuiz(P);return}
+ if(e.target.closest('#qagain')){const pool=quiz.deck?findDeck(quiz.deck).quiz:(decks.length?decks:[DEMO]).flatMap(d=>d.quiz);startQuiz(pool,quiz.deck,quiz.deck?0:25);renderQuiz(P)}}
+$('#xpane').addEventListener('click',e=>quizClick(e,$('#xpane')));
+
+/* ---------- list ---------- */
+function renderList(){
+ $('#pane').innerHTML=`<div class="lhead"><input type="search" id="srch" placeholder="Поиск по карточкам" aria-label="Поиск по карточкам"><button class="btn" id="addc">+ Карточка</button></div><div id="rows"></div>`;
+ $('#srch').value=search;$('#srch').oninput=e=>{search=e.target.value;renderRows()};renderRows();
+}
+function renderRows(){
+ const s=search.trim().toLowerCase();
+ const rows=cur.cards.map((c,i)=>[c,i]).filter(([c,i])=>i===editing||!s||(c.q+' '+c.a).toLowerCase().includes(s));
+ $('#rows').innerHTML=rows.length?rows.map(([c,i])=>i===editing?`<div class="crow edit"><label for="eq">Вопрос</label><textarea id="eq">${esc(c.q)}</textarea><label for="ea">Ответ</label><textarea id="ea">${esc(c.a)}</textarea><div class="row"><button class="btn" data-save="${i}">Сохранить</button><button class="ghost" data-cancel="${i}">Отмена</button></div></div>`
+  :`<div class="crow"><div><b>${esc(c.q)}</b><p>${esc(c.a)}</p></div><div class="acts"><button class="ic" data-edit="${i}" aria-label="Изменить">✎</button><button class="ic" data-del="${i}" aria-label="Удалить">✕</button></div></div>`).join(''):'<p class="muted">Ничего не нашлось.</p>';
+}
+function listClick(e){
+ const t=e.target.closest('button');if(!t)return;
+ if(t.id==='addc'){cur.cards.unshift({q:'',a:'',b:0,due:0,fresh:1});editing=0;renderRows();$('#eq').focus();return}
+ if(t.dataset.edit!=null){editing=+t.dataset.edit;renderRows();$('#eq').focus();return}
+ if(t.dataset.save!=null){const c=cur.cards[+t.dataset.save],q=$('#eq').value.trim(),a=$('#ea').value.trim();if(!q){toast('Вопрос пустой');return}c.q=q;c.a=a;delete c.fresh;editing=-1;persist(cur);renderRows();return}
+ if(t.dataset.cancel!=null){const i=+t.dataset.cancel;if(cur.cards[i].fresh)cur.cards.splice(i,1);editing=-1;renderRows();return}
+ if(t.dataset.del!=null){const i=+t.dataset.del,[c]=cur.cards.splice(i,1),d=cur;editing=-1;persist(d);renderRows();toast('Карточка удалена','Вернуть',()=>{d.cards.splice(i,0,c);persist(d);if(cur===d&&tab==='list')renderRows()})}
+}
+
+/* ---------- deck actions ---------- */
+$('#ren').onclick=()=>{const h=$('#dTitle');const inp=document.createElement('input');inp.type='text';inp.value=cur.title;inp.setAttribute('aria-label','Название колоды');h.replaceChildren(inp);inp.focus();inp.select();
+ const done=ok=>{if(ok&&inp.value.trim()){cur.title=inp.value.trim();persist(cur)}h.textContent=cur.title};
+ inp.onkeydown=e=>{if(e.key==='Enter')done(true);if(e.key==='Escape')done(false)};inp.onblur=()=>done(true)};
+$('#anki').onclick=async()=>{const t=cur.cards.map(c=>c.q.replace(/\s+/g,' ')+'\t'+c.a.replace(/\s+/g,' ')).join('\n');try{await navigator.clipboard.writeText(t);toast('Скопировано: вопрос и ответ через Tab — Anki и Quizlet это едят')}catch(e){toast('Браузер не дал скопировать')}};
+$('#ddel').onclick=()=>{const d=cur,i=decks.indexOf(d);if(i<0)return;decks.splice(i,1);show('Home');renderDecks();
+ const timer=setTimeout(()=>{store&&store.del(d.id).catch(()=>{})},6500);
+ toast('Колода «'+d.title+'» удалена','Вернуть',()=>{clearTimeout(timer);decks.splice(i,0,d);renderDecks()})};
+
+/* ---------- keyboard ---------- */
+document.addEventListener('keydown',e=>{
+ if(e.target.closest('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+ const deckOn=!$('#vDeck').hidden,examOn=!$('#vExam').hidden;
+ if(deckOn&&tab==='cards'&&curCard){
+  if(e.key===' '&&!reveal){e.preventDefault();reveal=true;renderCards()}
+  else if(reveal&&'123'.includes(e.key)&&e.key.length===1){grade(+e.key)}
+ }else if((deckOn&&tab==='quiz'||examOn)&&quiz){
+  const P=examOn?$('#xpane'):$('#pane');
+  if('1234'.includes(e.key)&&e.key.length===1)quizPick(+e.key-1,P);
+  else if(e.key==='Enter'&&quiz.pick!=null){e.preventDefault();quizNext(P)}
+ }
+});
+
+/* ---------- files ---------- */
+const libs={};
+function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete libs[src];no(new Error('Не загрузилась библиотека'))};document.head.appendChild(s)}))}
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const JSZIP='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const SHEETJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const MAMMOTH='https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
+const MAXPAGES=40;
+const xmlText=s=>new DOMParser().parseFromString('<r>'+s.replace(/<(\/?)(text:p|text:h|a:p|w:p|p|div|br|li|h\d|tr)\b[^>]*>/gi,'\n').replace(/<(text:tab|w:tab|a:tab)\b[^>]*\/?>/gi,' ').replace(/<[^>]+>/g,' ')+'</r>','text/html').documentElement.textContent.replace(/[ \t ]+/g,' ').replace(/\n\s*\n+/g,'\n').trim();
+const htmlText=s=>{const d=new DOMParser().parseFromString(s,'text/html');for(const x of d.querySelectorAll('script,style,noscript'))x.remove();return(d.body?d.body.innerText||d.body.textContent:'').replace(/\n\s*\n+/g,'\n').trim()};
+const num=a=>(a.match(/(\d+)/)||[0,0])[1]*1;
+async function toJpeg(src,max=1600){
+ let bmp;try{bmp=await createImageBitmap(src)}catch(e){throw new Error('браузер не открыл картинку (HEIC и RAW не берёт) — пересохрани в JPG')}
+ const k=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
+}
+function rtfText(s){
+ const dec=new TextDecoder('windows-1251');let out='',bytes=[];const flush=()=>{if(bytes.length){out+=dec.decode(new Uint8Array(bytes));bytes=[]}};
+ s=s.replace(/\{\\\*[^{}]*\}/g,'').replace(/\{\\(fonttbl|colortbl|stylesheet|info)[\s\S]*?\}\}/g,'');
+ for(let i=0;i<s.length;i++){const ch=s[i];
+  if(ch==='\\'){const m=/^\\'([0-9a-f]{2})/i.exec(s.slice(i,i+4));if(m){bytes.push(parseInt(m[1],16));i+=3;continue}
+   flush();const u=/^\\u(-?\d+)\s?\??/.exec(s.slice(i,i+10));if(u){let c=+u[1];if(c<0)c+=65536;out+=String.fromCharCode(c);i+=u[0].length-1;continue}
+   const w=/^\\([a-z]+)(-?\d+)? ?/i.exec(s.slice(i,i+40));if(w){if(/^(par|line)$/.test(w[1]))out+='\n';if(w[1]==='tab')out+=' ';i+=w[0].length-1;continue}
+   if(s[i+1]){out+=s[i+1];i++}continue}
+  flush();if(ch==='{'||ch==='}'||ch==='\r'||ch==='\n')continue;out+=ch}
+ flush();return out.replace(/\n\s*\n+/g,'\n').trim();
+}
+function oldDocText(buf){
+ const runs=t=>(t.match(/[A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі0-9][A-Za-zА-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІі0-9 ,.;:!?()«»"'\-–—%№/+=\r\n\t]{25,}/g)||[]).join('\n');
+ const a=runs(new TextDecoder('utf-16le').decode(buf)),b=runs(new TextDecoder('windows-1251').decode(buf));
+ return(a.length>b.length?a:b).replace(/\r/g,'\n').replace(/\n\s*\n+/g,'\n').trim();
+}
+async function zipText(f,pick){await loadScript(JSZIP);const z=await JSZip.loadAsync(await f.arrayBuffer());const names=Object.keys(z.files).filter(pick).sort((a,b)=>num(a)-num(b)||a.localeCompare(b));let t='';for(const n of names)t+=xmlText(await z.file(n).async('string'))+'\n';return t}
+async function readFile(f){
+ const n=f.name.toLowerCase(),ext=n.includes('.')?n.split('.').pop():'';
+ const T=text=>{if(!text||text.replace(/\s/g,'').length<20)throw new Error('в «'+f.name+'» не нашлось текста');return{name:f.name,text}};
+ if(f.type.startsWith('image/')||/^(jpe?g|png|webp|gif|bmp|heic|heif|avif|tiff?)$/.test(ext))return{name:f.name,imgs:[await toJpeg(f)]};
+ if(/^(mp3|wav|m4a|ogg|aac|flac|opus|mp4|mov|avi|mkv|webm)$/.test(ext)||/^(audio|video)\//.test(f.type))throw new Error('«'+f.name+'»: аудио и видео ИИ тут не слушает — нужен текст, PDF или фотки');
+ if(ext==='pdf'){
+  await loadScript(PDFJS+'pdf.min.js');await loadScript(PDFJS+'pdf.worker.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;let t='';
+  for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const tc=await pg.getTextContent();t+=tc.items.map(i=>i.str).join(' ')+'\n';status('Читаю '+f.name+': стр. '+p+'/'+pdf.numPages)}
+  if(t.replace(/\s/g,'').length>=40*Math.min(pdf.numPages,3))return{name:f.name,text:t};
+  const imgs=[],P=Math.min(pdf.numPages,MAXPAGES);
+  for(let p=1;p<=P;p++){status('Скан: рендерю стр. '+p+'/'+P);const pg=await pdf.getPage(p),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(2,1600/Math.max(v0.width,v0.height))});
+   const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;imgs.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.82)))}
+  if(pdf.numPages>MAXPAGES)toast('Скан длинный — беру первые '+MAXPAGES+' страниц');
+  return{name:f.name,imgs};
+ }
+ if(/^(docx|docm|dotx)$/.test(ext)){await loadScript(MAMMOTH);return T((await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value)}
+ if(/^(pptx|ppsx|potx|pptm)$/.test(ext))return T(await zipText(f,x=>/^ppt\/(slides\/slide|notesSlides\/notesSlide)\d+\.xml$/.test(x)));
+ if(/^(odt|odp|ott)$/.test(ext))return T(await zipText(f,x=>x==='content.xml'));
+ if(ext==='epub')return T(htmlText((await zipText(f,x=>/\.(x?html?)$/i.test(x)))));
+ if(/^(xlsx|xlsm|xls|ods|numbers)$/.test(ext)){await loadScript(SHEETJS);const wb=XLSX.read(await f.arrayBuffer());return T(wb.SheetNames.map(s=>'['+s+']\n'+XLSX.utils.sheet_to_csv(wb.Sheets[s])).join('\n'))}
+ if(ext==='doc'||ext==='dot'){const t=oldDocText(await f.arrayBuffer());toast('Старый .doc читаю грубо — если вопросы кривые, пересохрани в .docx');return T(t)}
+ if(ext==='ppt')throw new Error('«'+f.name+'»: старый .ppt не открыть в браузере — пересохрани в .pptx или PDF');
+ if(ext==='rtf')return T(rtfText(await f.text()));
+ if(/^(html?|xhtml|mht)$/.test(ext))return T(htmlText(await f.text()));
+ const buf=await f.arrayBuffer(),u8=new Uint8Array(buf.slice(0,4096));
+ if(u8.length>3&&u8[0]===0x50&&u8[1]===0x4b){const t=await zipText(f,x=>/\.(xml|html?|txt)$/i.test(x)&&!/(styles|settings|meta|manifest|theme|rels)/i.test(x));return T(t)}
+ let t=new TextDecoder('utf-8').decode(buf);
+ if((t.match(/\uFFFD/g)||[]).length>t.length*0.01)t=new TextDecoder('windows-1251').decode(buf);
+ if(/\u0000/.test(t.slice(0,4000)))throw new Error('«'+f.name+'»: непонятный бинарный формат — сохрани в PDF или .docx');
+ return T(t);
+}
+async function addFiles(list){
+ for(const f of list){
+  if(f.size>40e6){toast('«'+f.name+'» больше 40 МБ');continue}
+  try{status('Читаю '+f.name+'…');files.push(await readFile(f))}catch(e){toast('Не прочитал: '+(e.message||e))}
+ }
+ status('');renderChips();
+}
+function renderChips(){
+ $('#chips').innerHTML=files.map((f,i)=>`<li><span>${esc(f.name)}</span><span class="muted">${f.imgs?(f.imgs.length>1?f.imgs.length+' стр. скана':'фото'):Math.max(1,Math.round(f.text.length/1000))+'к симв.'}</span><button data-rm="${i}" aria-label="Убрать файл">✕</button></li>`).join('');
+ updLen();
+}
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){files.splice(+b.dataset.rm,1);renderChips()}});
+const drop=$('#drop');
+drop.onclick=()=>$('#file').click();
+drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');addFiles([...e.dataTransfer.files])};
+
+const CH=60000;
+function material(){return[$('#txt').value.trim(),...files.filter(f=>f.text).map(f=>'['+f.name+']\n'+f.text.trim())].filter(Boolean).join('\n\n')}
+function chunks(t){const out=[];let i=0;while(i<t.length&&out.length<10){let j=Math.min(t.length,i+CH);if(j<t.length){const k=t.lastIndexOf('\n',j);if(k>i+CH*0.6)j=k}out.push(t.slice(i,j));i=j}return out}
+const allImgs=()=>files.flatMap(f=>f.imgs||[]);
+function updLen(){const t=material(),im=allImgs().length;
+ $('#len').textContent=t||im?`${t.length.toLocaleString('ru')} символов${im?' + фото: '+im:''}${t.length>CH?' · обработаю по частям ('+chunks(t).length+')':''}${t.length>CH*10?' · всё, что дальше 600 тыс. символов, не влезет':''}`:''}
+$('#txt').addEventListener('input',updLen);
+
+/* ---------- generation ---------- */
+function status(s){$('#status').textContent=s}
+function prompt(t,nc,nq,part,tot,img){return`Ты готовишь студента к экзамену. ${img?'К сообщению приложены фото или сканы конспекта — прочитай их внимательно. ':''}${t?`Ниже ${tot>1?'часть '+(part+1)+' из '+tot+' ':''}материала лекции.`:''}
+Составь ${nc} карточек для запоминания и ${nq} тестовых вопросов.
+Правила:
+- Пиши на том же языке, что и лекция.
+- Бери только то, что есть в материале. Ничего не выдумывай.
+- Карточки: ключевые термины, определения, формулы, даты, классификации, чем одно отличается от другого. Вопрос короткий и конкретный, ответ — 1–2 предложения без воды.
+- Тест: по 4 варианта, ровно один правильный, неправильные правдоподобные. "c" — индекс правильного варианта (0–3). "e" — одно предложение, почему так.
+- Не повторяй один и тот же факт в разных карточках.
+- "title" — короткое название темы, до 6 слов.
+Верни только JSON, без markdown и пояснений:
+{"title":"...","cards":[{"q":"...","a":"..."}],"quiz":[{"q":"...","o":["...","...","...","..."],"c":0,"e":"..."}]}${t?`
+
+Материал:
+"""
+${t}
+"""`:''}`}
+function parseJ(t){const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('ИИ ответил не тем форматом, попробуй ещё раз');return JSON.parse(t.slice(a,b+1))}
+function clean(r){const s=v=>typeof v==='string'?v.trim():'';
+ return{title:s(r.title),cards:(Array.isArray(r.cards)?r.cards:[]).map(c=>({q:s(c&&c.q),a:s(c&&c.a)})).filter(c=>c.q&&c.a),
+  quiz:(Array.isArray(r.quiz)?r.quiz:[]).map(q=>({q:s(q&&q.q),o:Array.isArray(q&&q.o)?q.o.map(s).filter(Boolean):[],c:+(q&&q.c),e:s(q&&q.e)})).filter(q=>q.q&&q.o.length>=2&&Number.isInteger(q.c)&&q.c>=0&&q.c<q.o.length)}}
+
+$('#go').onclick=async()=>{
+ const t=material();let imgs=allImgs();
+ if(t.length<80&&!imgs.length){toast('Маловато материала — вставь текст лекции или кинь файл');$('#txt').focus();return}
+ if(!getKey()){toast('Сначала вставь ключ Gemini в настройках');show('Set');$('#key').value='';$('#key').focus();return}
+ if(!getModel()){status('Выбираю модель…');try{await loadModels()}catch(e){status('');toast('Ключ не сработал: '+(e.message||e));show('Set');return}}
+ const parts=[...(t?chunks(t).map(x=>({t:x})):[])];for(let i=0;i<imgs.length;i+=10)parts.push({im:imgs.slice(i,i+10)});
+ const nc=+$('#nc').value,nq=+$('#nq').value,tot=parts.length;
+ const pc=Math.max(4,Math.round(nc/tot)),pq=Math.max(2,Math.round(nq/tot)),exp=pc*170+pq*330;
+ ctrl=new AbortController();$('#go').disabled=true;$('#stop').hidden=false;$('#pb').hidden=false;
+ const bar=$('#pb i'),out={title:'',cards:[],quiz:[]};
+ try{
+  for(let i=0;i<tot;i++){
+   const onText=text=>{const f=Math.min(.95,text.length/exp);bar.style.width=((i+f)/tot*100)+'%';status(`${tot>1?'Часть '+(i+1)+'/'+tot+' · ':''}пишет… ${text.length} симв.`)};
+   const r=await gemini(prompt(parts[i].t||'',pc,pq,i,tot,!!parts[i].im),parts[i].im||[],ctrl.signal,onText);
+   usedModel=getModel().replace(/^models\//,'');
+   let j;try{j=clean(parseJ(r.text||''))}catch(e){throw new Error(r.truncated?'ответ обрезался — поставь меньше карточек':'ИИ вернул кривой ответ, попробуй ещё раз')}
+   if(!out.title)out.title=j.title;out.cards.push(...j.cards);out.quiz.push(...j.quiz);
+  }
+  if(!out.cards.length&&!out.quiz.length)throw new Error('ничего не получилось вытащить из материала');
+  const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:$('#ttl').value.trim()||out.title||'Лекция',created:Date.now(),
+   cards:out.cards.map(c=>({q:c.q,a:c.a,b:0,due:0})),quiz:out.quiz,best:null,tries:0};
+  decks.unshift(d);persist(d);
+  $('#txt').value='';$('#ttl').value='';files=[];renderChips();status('');
+  if(usedModel){d.model=usedModel;persist(d);try{localStorage.setItem('zb-model',usedModel)}catch(e){}showModel()}
+  renderDecks();openDeck(d.id);toast(`Готово: ${d.cards.length} карточек и ${d.quiz.length} вопросов${usedModel?' · модель '+usedModel:''}`);
+ }catch(e){
+  if(e&&e.name==='AbortError'){status('Отменено')}
+  else{status('');toast('Ошибка: '+(e&&e.message||e))}
+ }finally{$('#go').disabled=false;$('#stop').hidden=true;$('#pb').hidden=true;bar.style.width='0';ctrl=null}
+};
+$('#stop').onclick=()=>ctrl&&ctrl.abort();
+
+let usedModel='';
+function showModel(){let m=usedModel;if(!m){try{m=localStorage.getItem('zb-model')||''}catch(e){}}$('#mdl').textContent=m?'Последняя колода сделана моделью: '+m:''}
+/* ---------- gemini ---------- */
+const API='https://generativelanguage.googleapis.com/v1beta/';
+const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return''}};
+const getModel=()=>{try{return localStorage.getItem(MOD)||''}catch(e){return''}};
+const b64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+const sleep=(ms,signal)=>new Promise((ok,no)=>{const t=setTimeout(ok,ms);if(signal)signal.addEventListener('abort',()=>{clearTimeout(t);no(new DOMException('aborted','AbortError'))})});
+function apiErr(code,j){const m=(j&&j.error&&j.error.message)||'';
+ if(code===400&&/API key/i.test(m))return'ключ неверный — проверь в настройках';
+ if(code===403)return'у ключа нет доступа (или Gemini API недоступен в регионе)';
+ if(code===429)return'упёрся в бесплатный лимит Gemini — подожди или выбери другую модель';
+ if(code===404)return'модель не найдена — выбери другую в настройках';
+ return(code?code+': ':'')+(m||'ошибка сети')}
+async function loadModels(){
+ const key=getKey();if(!key)throw new Error('нет ключа');
+ const r=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':key}});const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(apiErr(r.status,j));
+ const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+ const has=(n,re)=>re.test(n)?1:0;
+ const L=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/gemini/.test(m.name)&&!/(embed|tts|image|live|audio|aqa|robotics|computer|native)/i.test(m.name))
+  .sort((a,b)=>(has(b.name,/flash/)-has(a.name,/flash/))||(has(a.name,/lite/)-has(b.name,/lite/))||(has(a.name,/preview|exp/)-has(b.name,/preview|exp/))||(ver(b.name)-ver(a.name)));
+ if(!L.length)throw new Error('ключ рабочий, но подходящих моделей не нашлось');
+ const cur=getModel(),sel=$('#model');
+ sel.innerHTML=L.map(m=>`<option value="${esc(m.name)}">${esc(m.displayName||m.name)}</option>`).join('');
+ sel.value=L.some(m=>m.name===cur)?cur:L[0].name;try{localStorage.setItem(MOD,sel.value)}catch(e){}
+ return L;
+}
+async function gemini(text,imgs,signal,onText){
+ const parts=[{text}];for(const b of imgs)parts.push({inline_data:{mime_type:'image/jpeg',data:await b64(b)}});
+ const body=JSON.stringify({contents:[{role:'user',parts}],generationConfig:{responseMimeType:'application/json',temperature:0.4}});
+ for(let attempt=0;;attempt++){
+  const r=await fetch(API+getModel()+':streamGenerateContent?alt=sse',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':getKey()},body,signal});
+  if(r.status===429&&attempt<2){for(let s=40;s>0;s--){status(`Лимит Gemini в минуту — жду ${s} с и пробую снова`);await sleep(1000,signal)}continue}
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(apiErr(r.status,j))}
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',out='',fin='';
+  for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+   let k;while((k=buf.indexOf('\n'))>=0){const line=buf.slice(0,k).trim();buf=buf.slice(k+1);if(!line.startsWith('data:'))continue;
+    let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
+    const c=j.candidates&&j.candidates[0];
+    if(!c){if(j.promptFeedback&&j.promptFeedback.blockReason)throw new Error('Gemini отказался обрабатывать материал ('+j.promptFeedback.blockReason+')');continue}
+    for(const p of (c.content&&c.content.parts)||[])if(p.text&&!p.thought){out+=p.text;onText(out)}
+    if(c.finishReason)fin=c.finishReason}}
+  return{text:out,truncated:fin==='MAX_TOKENS'};
+ }
+}
+
+/* ---------- settings ---------- */
+$('#nSet').onclick=()=>{show('Set');$('#key').value=getKey()};
+$('#toSet').onclick=()=>$('#nSet').click();
+$('#keyShow').onclick=()=>{const k=$('#key');k.type=k.type==='password'?'text':'password';$('#keyShow').textContent=k.type==='password'?'Показать':'Скрыть'};
+$('#keySave').onclick=async()=>{const k=$('#key').value.trim();if(!k){toast('Ключ пустой');return}
+ try{localStorage.setItem(KEY,k);localStorage.removeItem(MOD)}catch(e){}$('#keySt').textContent='Проверяю…';
+ try{const L=await loadModels();$('#keySt').textContent='Ключ работает. Моделей: '+L.length;keyBanner()}catch(e){$('#keySt').textContent='Не сработал: '+(e.message||e)}};
+$('#model').onchange=e=>{try{localStorage.setItem(MOD,e.target.value)}catch(er){}toast('Модель выбрана')};
+function keyBanner(){$('#keyw').hidden=!!getKey()}
+$('#exp').onclick=()=>{if(!decks.length){toast('Колод пока нет');return}const blob=new Blob([JSON.stringify({app:'zubrilka',v:1,decks})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zubrilka-'+new Date().toLocaleDateString('ru').replace(/\./g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('#imp').onclick=()=>$('#impFile').click();
+$('#impFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const j=JSON.parse(await f.text());const L=(Array.isArray(j)?j:j.decks||[]).filter(d=>d&&d.id&&Array.isArray(d.cards));let n=0;
+  for(const d of L){d.quiz=Array.isArray(d.quiz)?d.quiz:[];const i=decks.findIndex(x=>x.id===d.id);if(i>=0)decks[i]=d;else decks.push(d);persist(d);n++}
+  decks.sort((a,b)=>(b.created||0)-(a.created||0));renderDecks();toast('Загружено колод: '+n)}catch(er){toast('Это не файл колод Зубрилки')}};
+$('#tsvGo').onclick=()=>{const cards=$('#tsv').value.split('\n').map(l=>l.split('\t')).filter(x=>x.length>=2&&x[0].trim()&&x[1].trim()).map(x=>({q:x[0].trim(),a:x.slice(1).join(' ').trim(),b:0,due:0}));
+ if(!cards.length){toast('Не нашёл строк «вопрос Tab ответ»');return}
+ const d={id:'d'+Date.now().toString(36),title:$('#tsvName').value.trim()||'Импорт',created:Date.now(),cards,quiz:[],best:null,tries:0};
+ decks.unshift(d);persist(d);$('#tsv').value='';$('#tsvName').value='';renderDecks();toast('Колода добавлена: '+cards.length+' карточек, теста у неё нет')};
+
+/* ---------- install (PWA) ---------- */
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;$('#inst').hidden=true};
+window.addEventListener('appinstalled',()=>{$('#inst').hidden=true;toast('Установлено — ищи иконку на рабочем столе')});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+renderDecks();
+showModel();
+init();
+keyBanner();
+if(getKey())loadModels().catch(()=>{});
+}
+</script>
+</body>
+</html>
